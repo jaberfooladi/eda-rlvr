@@ -52,6 +52,18 @@
     "compile": 2
    }
   },
+  "rft96_s1": {
+   "step": 159,
+   "id_test/greedy": 0.8125,
+   "ood_test/greedy": 0.36585365853658536,
+   "id_test/sampled_T0.7_n4": 0.703125,
+   "ood_test/sampled_T0.7_n4": 0.3353658536585366,
+   "ood_greedy_stages": {
+    "pass": 15,
+    "mismatch": 25,
+    "banned": 1
+   }
+  },
   "rft_s1": {
    "step": 30,
    "id_test/greedy": 0.71875,

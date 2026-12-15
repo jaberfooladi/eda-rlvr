@@ -37,9 +37,11 @@ completions all get the same reward skipped. 120 steps at learning rate 4e-5.
 The held-out sets are evaluated with greedy decoding at steps 0, 40, 80 and 120, and with 4 samples per task at
 temperature 0.7 at the start and the end.
 
-**Baselines.** Both use the same verifier and one round of 16 base-model samples per training prompt (1,248
-verifier calls, against 7,680 for a GRPO run): rejection-sampling fine-tuning on the passing samples, and DPO
-on pairs of a passing and a failing completion of the same prompt (beta 0.1, the base model as reference).
+**Baselines.** All three use the same verifier and samples drawn once from the base model. With 16 samples per
+training prompt (1,248 verifier calls, against 7,680 for a GRPO run), rejection-sampling fine-tuning trains on
+the passing samples and DPO on pairs of a passing and a failing completion of the same prompt (beta 0.1, the base
+model as reference). A second rejection-sampling run draws 96 samples per prompt (7,488 verifier calls), close
+to the GRPO budget.
 Rejection-sampling fine-tuning uses a usual LoRA fine-tuning rate (1e-4, 3 epochs); DPO uses 2e-5 for 3
 epochs.
 
@@ -54,6 +56,7 @@ mean over 4 completions per task at temperature 0.7. The variants are the 32 hel
 | base model | 0 | 34.4 | 19.5 | 23.4 | 11.6 |
 | DPO, one round of base-model samples | 1,248 | 34.4 | 22.0 | 37.5 | 22.0 |
 | rejection-sampling fine-tuning, one round | 1,248 | 71.9 | 34.1 | 72.7 | 32.3 |
+| rejection-sampling fine-tuning, 96 samples per prompt | 7,488 | 81.2 | 36.6 | 70.3 | 33.5 |
 | GRPO, 120 steps, mean (SD) of 3 seeds | 7,680 | 91.7 (3.9) | 48.0 (8.0) | 91.7 (3.9) | 46.5 (5.2) |
 | GRPO, seeds 1, 2 and 3 | 7,680 each | 96.9, 87.5, 90.6 | 53.7, 36.6, 53.7 | 96.9, 87.5, 90.6 | 46.3, 40.2, 53.0 |
 
@@ -69,7 +72,7 @@ sample to the next.
 
 On the held-out families the gain comes from two of the five families that the base model failed. Running
 maximum went from 0 to 6 of 6 tasks in every seed, and saturating add from 0 to 8 of 8 in two seeds and to 1 of
-8 in the third. Count leading zeros, Gray to binary and the periodic pulse stayed at 0 in every run, and the base
+8 in the third. Count leading zeros, Gray to binary and the periodic pulse stayed at 0 in every GRPO run, and the base
 model already solved absolute difference.
 
 Much of the gain is code that compiles. Before training, 66 of the base model's 151 greedy completions over all
@@ -84,17 +87,20 @@ variants and leave it at 19.5% on the families, because most of those designs al
 Rejection-sampling fine-tuning on the 151 distinct passing samples of one round (48 of the 78 training prompts)
 was the stronger offline baseline. DPO fitted its 384 training pairs (loss from 0.69 to 0.001, preference
 accuracy 1.0 in the last batches) while greedy pass@1 stayed at 34.4% on the variants and rose by 2.5 points on
-the families; this is one setting (beta 0.1, learning rate 2e-5, 3 epochs) and was not tuned. Both baselines
-verified one sixth of the completions that a GRPO run verifies, so this comparison does not hold the sample
-budget fixed.
+the families; this is one setting (beta 0.1, learning rate 2e-5, 3 epochs) and was not tuned. These two baselines
+verified one sixth of the completions that a GRPO run verifies. At about the GRPO budget, with 838 distinct
+passing samples from 62 of the 78 prompts, rejection-sampling fine-tuning reached 81.2% on the variants and 36.6%
+on the families (one seed). GRPO scored higher on the variants in all three seeds and on the families in two of
+three, with seed 2 equal at 36.6%, and its sampled pass@1 was higher in every seed on both sets. This baseline
+also solved one periodic pulse task, which no GRPO run did.
 
 Every passing greedy completion of the three GRPO runs (362 over the three sets) also passes a second,
 independently drawn set of test vectors ([`rlvr/recheck.py`](rlvr/recheck.py)), so the policy did not learn the
-fixed vectors. One passing completion of rejection-sampling fine-tuning and one of DPO fail the new vectors, so
-those two scores are one task too high. Completions became shorter in every seed, from 133 to 151 tokens on
+fixed vectors. One passing completion of the one-round rejection-sampling run and one of DPO fail the new vectors,
+so those two scores are one task too high; every passing completion of the larger rejection-sampling run passes. Completions became shorter in every seed, from 133 to 151 tokens on
 average over the first 10 steps to 90 to 98 over the last 10.
 
-These results come from one model size, one verifier, three seeds, untuned baselines and small test sets, on
+These results come from one model size, one verifier, three GRPO seeds and one seed per baseline, untuned baselines and small test sets, on
 which one task is worth 3.1 points (variants) or 2.4 points (families). Logs, settings and the greedy
 completions before and after training are in [`results/`](results).
 
@@ -113,6 +119,7 @@ pip install -r requirements.txt        # and Icarus Verilog 12 or newer
 python rlvr/tests/test_verifier.py
 python rlvr/grpo.py --out runs/grpo_s1 --seed 1
 python rlvr/offline.py --method rft --lr 1e-4 --epochs 3 --samples runs/base_samples.jsonl --out runs/rft_s1
+python rlvr/offline.py --method rft --k 96 --lr 1e-4 --epochs 3 --samples runs/base_samples_k96.jsonl --out runs/rft96_s1
 python rlvr/offline.py --method dpo --lr 2e-5 --epochs 3 --samples runs/base_samples.jsonl --out runs/dpo_s1
 python rlvr/summarize.py runs/
 python rlvr/plot.py runs/ runs/figures/
