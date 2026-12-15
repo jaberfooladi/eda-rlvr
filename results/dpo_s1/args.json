@@ -1,0 +1,21 @@
+{
+ "method": "dpo",
+ "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+ "out": "runs/dpo_s1",
+ "samples": "runs/base_samples_k16.jsonl",
+ "k": 16,
+ "temp": 0.8,
+ "max_new": 512,
+ "gen_chunk": 64,
+ "lr": 2e-05,
+ "rank": 32,
+ "epochs": 3,
+ "batch": 16,
+ "micro": 2,
+ "beta": 0.1,
+ "pairs_per_prompt": 8,
+ "eval_samples": 4,
+ "seed": 1,
+ "workers": 12,
+ "max_gb": 8.5
+}

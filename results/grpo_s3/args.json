@@ -1,0 +1,22 @@
+{
+ "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+ "out": "runs/grpo_s3",
+ "steps": 120,
+ "prompts": 8,
+ "group": 8,
+ "lr": 4e-05,
+ "rank": 32,
+ "adv": "grpo",
+ "norm": "token",
+ "temp": 0.8,
+ "max_new": 512,
+ "micro": 2,
+ "gen_chunk": 64,
+ "eval_every": 40,
+ "eval_samples": 4,
+ "seed": 3,
+ "workers": 12,
+ "max_gb": 8.5,
+ "eval_only": false,
+ "smoke": false
+}
