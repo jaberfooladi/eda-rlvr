@@ -82,7 +82,8 @@ errors. Another 5 used a banned system task. On the held-out families, compile e
 from 24 of 41 completions to 0, 0 and 2 in the three seeds, and wrong outputs make up nearly all remaining
 failures. Icarus Verilog rejects the redeclared port, as the Verilog standard requires for ANSI-style headers,
 while some other tools accept it. Accepting it would raise the base model only from 34.4% to 37.5% on the
-variants and leave it at 19.5% on the families, because most of those designs also give wrong outputs.
+variants and leave it at 19.5% on the families ([`rlvr/lenient_ports.py`](rlvr/lenient_ports.py)), because most of those
+designs also give wrong outputs.
 
 Rejection-sampling fine-tuning on the 151 distinct passing samples of one round (48 of the 78 training prompts)
 was the stronger offline baseline. DPO fitted its 384 training pairs (loss from 0.69 to 0.001, preference
@@ -124,6 +125,7 @@ python rlvr/offline.py --method dpo --lr 2e-5 --epochs 3 --samples runs/base_sam
 python rlvr/summarize.py runs/
 python rlvr/plot.py runs/ runs/figures/
 python rlvr/recheck.py runs/grpo_s1/samples_step120_ood_test_greedy.jsonl
+python rlvr/lenient_ports.py runs/grpo_s1/samples_step0_id_test_greedy.jsonl
 python signoff/test_signoff_verdict.py
 ```
 
