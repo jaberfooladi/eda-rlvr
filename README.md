@@ -107,7 +107,7 @@ completions before and after training are in [`results/`](results).
 
 ## Context
 
-These experiments grew out of a private chip design project (November to December 2026) in which LLM coding
+These experiments grew out of a private chip design project in which LLM coding
 agents ran an open-source flow from RTL to signed-off GDS, and graph neural network policies trained with
 reinforcement learning proposed accelerator designs. A ResNet-18 accelerator designed by such a policy passed
 strict physical sign-off on IHP SG13G2: zero violations on both DRC rule decks, LVS match, 76.9 MHz at the
