@@ -1,0 +1,21 @@
+# Runs the saved answers of all models through the simulator again, and the tests of the judge and of the sign-off verdict.
+name: check
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Simulate the saved answers again
+        shell: bash
+        run: |
+          python3 check.py | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Test the judge
+        run: python3 rlvr/tests/test_verifier.py
+      - name: Test the sign-off verdict
+        run: python3 signoff/test_signoff_verdict.py

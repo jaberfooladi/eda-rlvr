@@ -1,6 +1,6 @@
 # What broke when coding agents ran a long RTL-to-GDS flow
 
-From November to December 2026, LLM coding agents ran most of the commands in a private project that took
+In 2026, LLM coding agents ran most of the commands in a private project that took
 AI accelerator designs from RTL to sign-off layouts on IHP's open 130 nm process (SG13G2), with
 OpenROAD-flow-scripts, Yosys, KLayout, Verilator and Icarus Verilog. Single steps ran for hours to days: the
 detailed routing of one chip took 69 hours. The project kept a failure log in which every entry records what

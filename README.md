@@ -1,15 +1,37 @@
-# eda-rlvr
+# A small language model learns Verilog with a simulator as judge
 
-Reinforcement learning with verifiable rewards for hardware design, and the verifiers it depends on.
+[![check](https://github.com/jaberfooladi/eda-rlvr/actions/workflows/check.yml/badge.svg)](https://github.com/jaberfooladi/eda-rlvr/actions/workflows/check.yml)
 
-- [`rlvr/`](rlvr): GRPO on a small code model (Qwen2.5-Coder-1.5B-Instruct) with rewards from Icarus Verilog
-  simulation, on 24 procedurally generated task families, with rejection-sampling fine-tuning and DPO on the
-  same verifier as baselines.
-- [`signoff/`](signoff): two checks from an RTL-to-GDS flow on IHP's open 130 nm process: a port check that
-  catches a cut port wire which the standard LVS deck reports as a match, and a sign-off verdict tested with 56
-  injected failures.
-- [`docs/agent-lessons.md`](docs/agent-lessons.md): what broke when LLM coding agents ran that flow for weeks,
-  and the rule each failure produced.
+The model gets a task in words and writes a circuit in Verilog. Icarus Verilog simulates it, and only a circuit whose outputs are all right earns
+a reward. After 120 training steps, about 25 minutes on one shared GPU, a code model with 1.5 billion parameters solves far more tasks than before:
+
+| Tasks solved, one answer per task | Before | After, mean of three training runs |
+|---|---|---|
+| 32 new versions of the kinds of task used in training | 34 % | **92 %** |
+| 41 tasks of six kinds that training never used | 20 % | **48 %** |
+
+The tasks are small circuits such as adders, counters and encoders, not whole chips. On the six new kinds the three runs differ a lot: 37, 54 and 54 %.
+
+## Check it in one minute
+
+```sh
+git clone https://github.com/jaberfooladi/eda-rlvr
+cd eda-rlvr
+python3 check.py
+```
+
+The answers of all models are saved in `results/`. The program runs them through the simulator again and compares the counts with the tables on this
+page. It needs Python 3.9 or newer and [Icarus Verilog](https://github.com/steveicarus/iverilog), no GPU and no model, and takes less than a minute. The
+commands for the training itself are under [Reproduce](#reproduce).
+
+## What is here
+
+- [`rlvr/`](rlvr): the tasks, the judge, the training by reinforcement learning (GRPO on Qwen2.5-Coder-1.5B-Instruct), and rejection-sampling
+  fine-tuning and DPO on the same judge as baselines
+- [`results/`](results): settings, logs and answers of every run
+- [`signoff/`](signoff): two checks from a flow from RTL to layout on IHP's open 130 nm process. One finds a cut port wire that the standard LVS deck
+  reports as a match. The other is a sign-off verdict, tested with 56 injected failures.
+- [`docs/agent-lessons.md`](docs/agent-lessons.md): what broke in that flow within some weeks, and the rule that each failure led to
 
 ## RL with verifiable rewards for Verilog
 
@@ -107,17 +129,18 @@ completions before and after training are in [`results/`](results).
 
 ## Context
 
-These experiments grew out of a private chip design project (November to December 2026) in which LLM coding
-agents ran an open-source flow from RTL to signed-off GDS, and graph neural network policies trained with
-reinforcement learning proposed accelerator designs. A ResNet-18 accelerator designed by such a policy passed
-strict physical sign-off on IHP SG13G2: zero violations on both DRC rule decks, LVS match, 76.9 MHz at the
-typical corner and 14.8 pJ per MAC after layout. That flow and the design policies are not public.
+These experiments grew out of a private chip design project with an open-source flow from RTL to signed-off GDS. In it,
+graph neural network policies trained with reinforcement learning proposed accelerator designs. An accelerator for ResNet-18 that such a policy
+designed has passed the layout-rule and connectivity checks of IHP's 130 nm process SG13G2: no violations in both DRC rule decks and an LVS match,
+with 76.9 MHz at the typical corner and 14.8 pJ per MAC on chip in simulation. Nothing has been manufactured. That flow and the design policies are
+not public.
 
 ## Reproduce
 
 ```bash
-pip install -r requirements.txt        # and Icarus Verilog 12 or newer
+python check.py                        # Icarus Verilog 12 or newer
 python rlvr/tests/test_verifier.py
+pip install -r requirements.txt        # from here on with a GPU
 python rlvr/grpo.py --out runs/grpo_s1 --seed 1
 python rlvr/offline.py --method rft --lr 1e-4 --epochs 3 --samples runs/base_samples.jsonl --out runs/rft_s1
 python rlvr/offline.py --method rft --k 96 --lr 1e-4 --epochs 3 --samples runs/base_samples_k96.jsonl --out runs/rft96_s1
