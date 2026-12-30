@@ -31,7 +31,7 @@ commands for the training itself are under [Reproduce](#reproduce).
 - [`results/`](results): settings, logs and answers of every run
 - [`signoff/`](signoff): two checks from a flow from RTL to layout on IHP's open 130 nm process. One finds a cut port wire that the standard LVS deck
   reports as a match. The other is a sign-off verdict, tested with 56 injected failures.
-- [`docs/agent-lessons.md`](docs/agent-lessons.md): what broke in that flow within some weeks, and the rule that each failure led to
+- [`docs/flow-lessons.md`](docs/flow-lessons.md): what broke in that flow within some weeks, and the rule that each failure led to
 
 ## RL with verifiable rewards for Verilog
 

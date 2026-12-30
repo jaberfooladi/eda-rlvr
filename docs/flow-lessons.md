@@ -1,8 +1,7 @@
-# What broke when coding agents ran a long RTL-to-GDS flow
+# What broke in a long flow from RTL to GDS
 
-In 2026, LLM coding agents ran most of the commands in a private project that took
-AI accelerator designs from RTL to sign-off layouts on IHP's open 130 nm process (SG13G2), with
-OpenROAD-flow-scripts, Yosys, KLayout, Verilator and Icarus Verilog. Single steps ran for hours to days: the
+In 2026, a private project took AI accelerator designs from RTL to sign-off layouts on IHP's open
+130 nm process (SG13G2), with OpenROAD-flow-scripts, Yosys, KLayout, Verilator and Icarus Verilog. Single steps ran for hours to days: the
 detailed routing of one chip took 69 hours. The project kept a failure log in which every entry records what
 happened, what it cost, the cause, and the rule or automatic check that prevents it now. This page is a
 shortened version of that log, grouped by the kind of failure. Two of the checks are in [`signoff/`](../signoff).
@@ -29,13 +28,13 @@ shortened version of that log, grouped by the kind of failure. Two of the checks
 | A run meant to skip the 14-hour rule decks started them | `${DECKS:-minimal maximal}` treats an empty value as unset | `${DECKS-...}`, and the run prints the decks it will use at its start |
 | A keep-out file was not found | bash expands prefix assignments in order, so a later variable used the new value of an earlier one | never reuse a variable inside the prefix that reassigns it |
 
-## Agent process failures
+## Failures in running the jobs
 
 | What happened | Cost | Rule now |
 |---|---|---|
 | Two causes of an LVS stall were tested with full-chip runs before anyone counted the inputs; the cause was 488,977 device-less fill instances in the schematic | about 15 hours of runs | count first; test a cause on the cheapest case that can show it |
 | A count written into the log without its basis was wrong (481,644 instead of 488,977) | a wrong number in the record, found in review | every count names its level and comes from a kept script |
-| `pkill -f` from an SSH command killed the agent's own shell; a later kill check read `/proc/<pid>/cmdline` with spaces instead of NUL separators, killed nothing, and a second copy of a job started on the same files | minutes, twice | stop only verified PIDs; confirm the old job is gone before a replacement starts |
+| `pkill -f` from an SSH command killed its own shell; a later kill check read `/proc/<pid>/cmdline` with spaces instead of NUL separators, killed nothing, and a second copy of a job started on the same files | minutes, twice | stop only verified PIDs; confirm the old job is gone before a replacement starts |
 | A script was edited after it had started, and bash kept running the old version | a restart | change a started script only by stopping and restarting it |
 | A wait loop ended at once because its process pattern never matched the job | not recorded | wait for an end line that the job writes itself |
 | The laptop slept during a long wait and every watcher died with the SSH socket | a night of monitoring | jobs on the server write their own end lines and finish without the laptop |
